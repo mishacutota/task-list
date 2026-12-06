@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Фокус — таск-лист</title>
+<meta name="description" content="Красивый таск-лист с сохранением задач, оффлайн-работой и установкой на телефон.">
+<meta name="theme-color" content="#07070e">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Фокус">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-180.png">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/overlays.css">
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+</div>
+
+<div class="app">
+
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✓</div>
+        <div class="brand-text">
+          <h1>Фокус</h1>
+          <p class="hero-date" id="heroDate"></p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="icon-btn install-btn" id="installBtn" type="button" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/>
+          </svg>
+          <span>Установить</span>
+        </button>
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="Меню">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="ring">
+        <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7c5cff"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-bar" id="ringBar" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-label">
+          <strong id="statPct">0%</strong>
+          <span>готово</span>
+        </div>
+      </div>
+      <div class="stat-cards">
+        <div class="stat">
+          <span class="stat-value" id="statActive">0</span>
+          <span class="stat-label">активных</span>
+        </div>
+        <div class="stat stat--today">
+          <span class="stat-value" id="statToday">0</span>
+          <span class="stat-label">на сегодня</span>
+        </div>
+        <div class="stat stat--warn">
+          <span class="stat-value" id="statOverdue">0</span>
+          <span class="stat-label">просрочено</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>
+      </svg>
+      <input class="search-input" id="searchInput" type="search" placeholder="Поиск задач" autocomplete="off" aria-label="Поиск задач">
+      <button class="search-clear" id="searchClear" type="button" aria-label="Сбросить поиск" hidden>×</button>
+    </div>
+    <div class="chips" id="filters" role="tablist" aria-label="Фильтры">
+      <button class="chip is-active" type="button" data-filter="all" role="tab">Все <span class="chip-count">0</span></button>
+      <button class="chip" type="button" data-filter="active" role="tab">Активные <span class="chip-count">0</span></button>
+      <button class="chip" type="button" data-filter="today" role="tab">Сегодня <span class="chip-count">0</span></button>
+      <button class="chip" type="button" data-filter="done" role="tab">Выполненные <span class="chip-count">0</span></button>
+    </div>
+  </div>
+
+  <main class="list-wrap">
+    <div id="taskList"></div>
+
+    <div class="empty" id="emptyState" hidden>
+      <div class="empty-icon" id="emptyIcon">🌤</div>
+      <p class="empty-title" id="emptyTitle">Всё чисто</p>
+      <p class="empty-text" id="emptyText">Добавьте первую задачу — поле ввода внизу экрана.</p>
+    </div>
+  </main>
+
+</div>
+
+<form class="composer" id="composer" autocomplete="off">
+  <div class="composer-inner">
+    <div class="composer-row">
+      <input class="composer-input" id="newTitle" type="text" placeholder="Что нужно сделать?" maxlength="200" aria-label="Новая задача">
+      <button class="add-btn" id="addBtn" type="submit" aria-label="Добавить задачу" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+    <div class="composer-opts">
+      <div class="seg" id="prioPicker" role="group" aria-label="Приоритет">
+        <button class="seg-btn" type="button" data-prio="low">Низкий</button>
+        <button class="seg-btn is-active" type="button" data-prio="med">Средний</button>
+        <button class="seg-btn" type="button" data-prio="high">Высокий</button>
+      </div>
+      <input class="date-input" id="newDue" type="date" aria-label="Дедлайн">
+    </div>
+  </div>
+</form>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+<div class="sheet" id="editSheet" role="dialog" aria-modal="true" aria-label="Редактирование задачи" hidden>
+  <div class="sheet-grabber"></div>
+  <h2 class="sheet-title">Редактировать задачу</h2>
+
+  <div class="field">
+    <label class="field-label" for="editTitle">Задача</label>
+    <input class="text-input" id="editTitle" type="text" maxlength="200">
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="editNote">Заметка</label>
+    <textarea class="textarea" id="editNote" rows="3" placeholder="Детали, ссылки, шаги…" maxlength="1000"></textarea>
+  </div>
+
+  <div class="field">
+    <span class="field-label">Приоритет</span>
+    <div class="seg" id="editPrio" role="group">
+      <button class="seg-btn" type="button" data-prio="low">Низкий</button>
+      <button class="seg-btn is-active" type="button" data-prio="med">Средний</button>
+      <button class="seg-btn" type="button" data-prio="high">Высокий</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="editDue">Дедлайн</label>
+    <div class="date-row">
+      <input class="date-input" id="editDue" type="date">
+      <button class="mini-btn" id="editDueClear" type="button">Убрать</button>
+    </div>
+  </div>
+
+  <div class="sheet-actions">
+    <button class="btn btn-danger" id="editDelete" type="button">Удалить</button>
+    <button class="btn btn-primary" id="editSave" type="button">Сохранить</button>
+  </div>
+</div>
+
+<div class="sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="Меню" hidden>
+  <div class="sheet-grabber"></div>
+  <h2 class="sheet-title">Ещё</h2>
+
+  <div class="menu-list">
+    <button class="menu-item" id="menuInstall" type="button" hidden>
+      <span class="menu-item-icon">📲</span>
+      <span class="menu-item-text">
+        <span class="menu-item-title">Установить приложение</span>
+        <span class="menu-item-sub">Иконка на домашнем экране, работа оффлайн</span>
+      </span>
+    </button>
+
+    <a class="menu-item" href="widget.html">
+      <span class="menu-item-icon">🧩</span>
+      <span class="menu-item-text">
+        <span class="menu-item-title">Виджет-режим</span>
+        <span class="menu-item-sub">Компактная плитка «на сегодня»</span>
+      </span>
+    </a>
+
+    <button class="menu-item" id="menuHelp" type="button">
+      <span class="menu-item-icon">🤖</span>
+      <span class="menu-item-text">
+        <span class="menu-item-title">Как поставить на Android</span>
+        <span class="menu-item-sub">Установка и ярлык на домашний экран</span>
+      </span>
+    </button>
+
+    <button class="menu-item" id="menuExport" type="button">
+      <span class="menu-item-icon">⬇️</span>
+      <span class="menu-item-text">
+        <span class="menu-item-title">Экспорт задач</span>
+        <span class="menu-item-sub">Скачать резервную копию в JSON</span>
+      </span>
+    </button>
+
+    <button class="menu-item" id="menuImport" type="button">
+      <span class="menu-item-icon">⬆️</span>
+      <span class="menu-item-text">
+        <span class="menu-item-title">Импорт задач</span>
+        <span class="menu-item-sub">Загрузить задачи из JSON-файла</span>
+      </span>
+    </button>
+
+    <button class="menu-item menu-item--danger" id="menuClearDone" type="button">
+      <span class="menu-item-icon">🧹</span>
+      <span class="menu-item-text">
+        <span class="menu-item-title">Удалить выполненные</span>
+        <span class="menu-item-sub">Очистить список от закрытых задач</span>
+      </span>
+    </button>
+  </div>
+
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+</div>
+
+<div class="sheet" id="helpSheet" role="dialog" aria-modal="true" aria-label="Установка на Android" hidden>
+  <div class="sheet-grabber"></div>
+  <h2 class="sheet-title">Установка на Android</h2>
+  <ol class="help-list">
+    <li><span class="help-num">1</span><span>Откройте сайт в <strong>Chrome</strong> или <strong>Edge</strong> на телефоне.</span></li>
+    <li><span class="help-num">2</span><span>Нажмите <strong>⋮</strong> в правом верхнем углу → <strong>«Установить приложение»</strong> (или «Добавить на главный экран»).</span></li>
+    <li><span class="help-num">3</span><span>Подтвердите — иконка «Фокус» появится на домашнем экране и будет открываться без адресной строки.</span></li>
+    <li><span class="help-num">4</span><span>Для плитки-виджета откройте меню → <strong>«Виджет-режим»</strong> и добавьте эту страницу на главный экран отдельным ярлыком.</span></li>
+  </ol>
+  <p class="help-list" style="margin-top:14px">Системный виджет самого рабочего стола (плитка с задачами поверх обоев) требует нативного Android-приложения — веб-страница так не умеет. Ярлык + оффлайн-режим дают ближайший результат.</p>
+  <div class="sheet-actions">
+    <button class="btn btn-ghost" type="button" data-close-sheet>Понятно</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span class="toast-text" id="toastText"></span>
+  <button class="toast-action" id="toastAction" type="button" hidden>Отменить</button>
+</div>
+
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/gestures.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Фокус — на сегодня</title>
+<meta name="theme-color" content="#07070e">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Фокус · Виджет">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-180.png">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/overlays.css">
+<link rel="stylesheet" href="css/widget.css">
+</head>
+<body class="wg-body">
+
+<div class="bg" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+</div>
+
+<div class="wg-card">
+  <div class="wg-head">
+    <div class="wg-brand"><span class="wg-dot" aria-hidden="true"></span><span id="wgDate">Сегодня</span></div>
+    <a class="wg-link" href="index.html">Открыть</a>
+  </div>
+
+  <div class="wg-big">
+    <span class="wg-num" id="wgCount">0</span>
+    <span class="wg-big-label">задач<br>осталось</span>
+  </div>
+  <p class="wg-sub" id="wgSub"></p>
+
+  <div class="wg-list" id="wgList"></div>
+
+  <form class="wg-add" id="wgAdd" autocomplete="off">
+    <input id="wgInput" type="text" placeholder="Быстрая задача на сегодня…" maxlength="200" aria-label="Новая задача на сегодня">
+    <button type="submit" aria-label="Добавить">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </form>
+
+  <p class="wg-foot">Вынесите эту страницу на домашний экран отдельным ярлыком — получится плитка «на сегодня».</p>
+</div>
+
+<script src="js/store.js"></script>
+<script src="js/widget.js"></script>
+</body>
+</html>

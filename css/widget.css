@@ -1,0 +1,223 @@
+/* Фокус — компактный «виджет-режим» */
+
+.wg-body {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px calc(env(safe-area-inset-bottom, 0px) + 14px);
+}
+
+.wg-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 18px;
+  border-radius: 26px;
+  background-image: var(--card-grad);
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.wg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wg-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.wg-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 12px rgba(124, 92, 255, 0.9);
+}
+
+.wg-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-2);
+  text-decoration: none;
+  padding: 7px 12px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+}
+
+.wg-big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 16px 0 4px;
+}
+
+.wg-num {
+  font-size: 62px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.wg-big-label {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.wg-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.wg-sub strong { color: var(--danger); }
+
+.wg-list {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.wg-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  animation: task-in 0.3s var(--ease) both;
+}
+
+.wg-item.is-done { opacity: 0.55; }
+
+.wg-check {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border-strong);
+  transition: transform 0.18s var(--ease);
+}
+
+.wg-check:active { transform: scale(0.88); }
+
+.wg-check svg {
+  width: 15px;
+  height: 15px;
+  stroke: #fff;
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.26s var(--ease);
+}
+
+.wg-item.is-done .wg-check {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--ok), var(--accent-2));
+}
+
+.wg-item.is-done .wg-check svg { stroke-dashoffset: 0; }
+
+.wg-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 550;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.wg-item.is-done .wg-title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.wg-time {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 95, 126, 0.12);
+  color: var(--danger);
+}
+
+.wg-empty {
+  padding: 26px 10px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.wg-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.wg-add input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  font-size: 15px;
+}
+
+.wg-add input::placeholder { color: var(--muted); }
+
+.wg-add button {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  transition: transform 0.18s var(--ease);
+}
+
+.wg-add button:active { transform: scale(0.9); }
+
+.wg-add button svg {
+  width: 18px;
+  height: 18px;
+  stroke: #fff;
+  stroke-width: 2.6;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.wg-foot {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.5;
+}
